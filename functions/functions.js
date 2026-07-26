@@ -59,7 +59,7 @@ export function makeChStructure(type, base = null, breakCandle = null, min = nul
     })
 }
 
-export const makeBOSStructure = (type, open = null, update = null, close = null, min = null, max = null, percents50 = 0, standard = false, bosReturn = false, fvgs = []) => {
+export const makeBOSStructure = (type, open = null, update = null, close = null, min = null, max = null, percents50 = 0, standard = false, bosReturn = false, isMatched = false , fvgs = []) => {
     return ({
         type,
         open,
@@ -70,6 +70,7 @@ export const makeBOSStructure = (type, open = null, update = null, close = null,
         percents50,
         standard,
         return: bosReturn,
+        isMatched,
         fvgs: [],
     })
 }
@@ -84,12 +85,8 @@ export function resetBOS (data, type) {
     data.percents50 = 0;
     data.standard = false;
     data.return = false;
+    data.isMatched = false;
     data.fvgs = [];
-}
-
-
-export function convertOneMinToFifty(oneMin) {
-    return oneMin - (oneMin % 900);
 }
 
 export function getCandlesInRange(candles, fromTime, toTime) {

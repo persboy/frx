@@ -9,7 +9,7 @@ import chocks from './chocks-routes.js';
 router.use('/chocks', chocks);
 
 import qChocks from './q-chocks-routes.js';
-router.use('/qChocks', chocks);
+router.use('/qChocks', qChocks);
 
 import bos from './bos-routes.js';
 router.use('/bos', bos);

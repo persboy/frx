@@ -1,105 +1,205 @@
-export default function detectOB(type, quarterCandles, fvgs) {
+export default function detectOB(type, candles, fvgs) {
 
+    const length = candles.length;
     const obs = [];
+    const ob = {index: 0, base: null, update: null, break: null, use: null , fvgs:[]};
 
-    for (const fvg of fvgs) {
+    let i = candles[0].index;
 
-        // FVG استفاده شده دیگر معتبر نیست
-        if (fvg.use) continue;
+    while (i < candles[length - 1].index) {
 
-        // جستجوی آخرین کندل مخالف قبل از FVG
-        for (let i = fvg.arrayIndex - 1; i >= 0; i--) {
+        if (type === 'bullish') {
 
-            const candle = quarterCandles[i];
+            ob.base = candles.reduce((lowestCandle, candle) => {
 
-            // ---------------- Bullish ----------------
+                if (candle.low < lowestCandle.low) {
 
-            if (
-                type === "bullish" &&
-                candle.close < candle.open
-            ) {
+                    if (candle.close >= candle.open) return lowestCandle;
 
-                let use = false;
+                }
 
-                // آیا Order Block استفاده شده؟
-                for (let j = fvg.arrayIndex + 1; j < quarterCandles.length; j++) {
+                if (!lowestCandle) return candle;
 
-                    if (quarterCandles[j].low <= candle.high) {
-                        use = true;
+            }, null);
+
+            if (ob.base) {
+
+                for (let k = ob.base.index + 1; k < candles[length-1].index; k++) {
+
+                    if (ob.update) {
+
+                        if (candles[k].high > ob.update.high) {
+
+                            if (candles[k].close > ob.update.high) {
+                                ob.break = candles[k];
+                                break;
+                            } else {
+                                ob.update = candles[k];
+                            }
+
+                        }
+                    } else {
+
+                        if (candles[k].high > ob.base.high) {
+
+                            if (candles[k].close > ob.base.high) {
+                                ob.break = candles[k];
+                                break;
+                            } else {
+                                ob.update = candles[k];
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+            if (ob.break && ob.update === null && fvgs.length !== 0 ) {
+
+                const nextFVGs = fvgs.filter(fvg => fvg.index > ob.break.index);
+
+                for (const fvg of nextFVGs) {
+
+                    if ( fvg.high > ob.base.low || fvg.low < ob.base.high) { // && OR || ??
+                        ob.fvgs.push = fvg;
                         break;
                     }
 
                 }
 
-                obs.push({
+                if (ob.fvgs.length !== 0) {
 
-                    type,
+                    for (let x = close.index + 1; x < candles.length; x++) {
 
-                    arrayIndex: i,
+                        if (candles[x].low < ob.base.high) {
+                            ob.use = true;
+                            break;
+                        }
 
-                    index: candle.index,
+                    }
 
-                    high: candle.high,
+                }
 
-                    low: candle.low,
+            } else if (ob.break && ob.update){
 
-                    time: candle.time,
+                for (let x = close.index + 1; x < candles.length; x++) {
 
-                    formattedTime: candle.formattedTime,
-
-                    fvgArrayIndex: fvg.arrayIndex,
-
-                    use
-
-                });
-
-                break;
-
-            }
-
-            // ---------------- Bearish ----------------
-
-            if (
-                type === "bearish" &&
-                candle.close > candle.open
-            ) {
-
-                let use = false;
-
-                for (let j = fvg.arrayIndex + 1; j < quarterCandles.length; j++) {
-
-                    if (quarterCandles[j].high >= candle.low) {
-                        use = true;
+                    if (candles[x].low < ob.base.open) {
+                        ob.use = true;
                         break;
                     }
 
                 }
 
-                obs.push({
+            }
 
-                    type,
+            if (ob.break) i= ob.break.index;
 
-                    arrayIndex: i,
+            obs.push(ob);
 
-                    index: candle.index,
+            ob.index = 0;
+            ob.base = ob.update = ob.break = null;
+            ob.use = false;
+            ob.fvgs = [];
 
-                    high: candle.high,
+        } else {
 
-                    low: candle.low,
+            ob.base = candles.reduce((highestCandle, candle) => {
 
-                    time: candle.time,
+                if (candle.high > highestCandle.high) {
 
-                    formattedTime: candle.formattedTime,
+                    if (candle.close <= candle.open) return highestCandle;
 
-                    fvgArrayIndex: fvg.arrayIndex,
+                }
 
-                    use
+                if (!highestCandle) return candle;
 
-                });
+            }, null);
 
-                break;
+            if (ob.base) {
+
+                for (let k = ob.base.index + 1; k < candles[length-1].index; k++) {
+
+                    if (ob.update) {
+
+                        if (candles[k].low < ob.update.low) {
+
+                            if (candles[k].close < ob.update.low) {
+                                ob.break = candles[k];
+                                break;
+                            } else {
+                                ob.update = candles[k];
+                            }
+
+                        }
+                    } else {
+
+                        if (candles[k].low < ob.base.low) {
+
+                            if (candles[k].close < ob.base.low) {
+                                ob.break = candles[k];
+                                break;
+                            } else {
+                                ob.update = candles[k];
+                            }
+
+                        }
+
+                    }
+
+                }
 
             }
+
+            if (ob.break && ob.update === null && fvgs.length !== 0 ) {
+
+                const nextFVGs = fvgs.filter(fvg => fvg.index > ob.break.index);
+
+                for (const fvg of nextFVGs) {
+
+                    if ( fvg.high > ob.base.low || fvg.low < ob.base.high) { // && OR || ??
+                        ob.fvgs.push = fvg;
+                        break;
+                    }
+
+                }
+
+                if (ob.fvgs.length !== 0) {
+
+                    for (let x = close.index + 1; x < candles.length; x++) {
+
+                        if (candles[x].high > ob.base.low) {
+                            ob.use = true;
+                            break;
+                        }
+
+                    }
+
+                }
+
+            } else if(ob.break && ob.update){
+
+                for (let x = close.index + 1; x < candles.length; x++) {
+
+                    if (candles[x].high > ob.base.open) {
+                        ob.use = true;
+                        break;
+                    }
+
+                }
+            }
+
+            if (ob.break) i= ob.break.index;
+
+            obs.push(ob);
+
+            ob.index = 0;
+            ob.base = ob.update = ob.break = null;
+            ob.use = false;
+            ob.fvgs = [];
 
         }
 

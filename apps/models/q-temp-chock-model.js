@@ -27,6 +27,6 @@ const chockModelSchema = new Schema({
         collection: 'qTempChockModels'
     });
 
-const tempChockModel = model('qTempChockModels', chockModelSchema);
+const qTempChockModels = model('qTempChockModels', chockModelSchema);
 
 export default qTempChockModels;

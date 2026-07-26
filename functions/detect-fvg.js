@@ -1,4 +1,4 @@
-export default function detectFVG(type, quarterCandlesInRange) {
+export default function detectFVG(type, candles) {
 
 
     const fvgs = [];
@@ -24,7 +24,7 @@ export default function detectFVG(type, quarterCandlesInRange) {
 
                 for (let j = i + 2; j < length; j++) {
 
-                    if (candles[j].low <= next.low) {
+                    if (candles[j].low < next.low) {
                         use = true;
                         break;
                     }
@@ -54,7 +54,7 @@ export default function detectFVG(type, quarterCandlesInRange) {
 
                 for (let j = i + 2; j < length; j++) {
 
-                    if (candles[j].high >= next.high) {
+                    if (candles[j].high > next.high) {
                         use = true;
                         break;
                     }

@@ -5,7 +5,7 @@ import tempBosModel from "../models/temp-bos-model.js";
 import BosModel from "../models/bos-model.js";
 import quarterCandlesModel from '../models/quarter-candles-model.js';
 
-import {makeBOSStructure, resetBOS , getCandlesInRange , convertOneMinToFifty} from '../../functions/functions.js';
+import {makeBOSStructure, resetBOS, getCandlesInRange, convertOneMinToFifty} from '../../functions/functions.js';
 
 import detectFVG from '../../functions/detect-fvg.js';
 
@@ -222,26 +222,63 @@ export async function detectBosController(req, res, next) {
                             const fromTime = convertOneMinToFifty(bearishBOS.open.time - 900);
                             const toTime = convertOneMinToFifty(bullishBOS.open.time);
 
-                            const quarterCandlesInRange = getCandlesInRange(quarterCandles, fromTime, toTime);
+                            const result = await qChocksModel
+                                .findOne({
+                                    time: {
+                                        $gte: fromTime,
+                                        $lte: toTime,
+                                    },
+                                })
+                                .sort({time: -1})
+                                .select({_id: 0, type: 1})
+                                .lean();
 
-                            results[results.length - 1].fvgs = await detectFVG('bullish', quarterCandlesInRange);
+                            if (result.type === 'bullish') {
 
-                            // if (results[results.length - 1].fvgs.length > 0) {
-                            //     break;
-                            // }
+                                results[results.length - 1].isMatched = true;
+
+                            } else {
+
+                                const quarterCandlesInRange = getCandlesInRange(quarterCandles, fromTime, toTime);
+
+                                results[results.length - 1].fvgs = await detectFVG('bullish', quarterCandlesInRange);
+
+                                // if (results[results.length - 1].fvgs.length > 0) {
+                                //     break;
+                                // }
+
+                            }
 
                         } else {
 
                             const fromTime = convertOneMinToFifty(bullishBOS.open.time - 900);
                             const toTime = convertOneMinToFifty(bearishBOS.open.time);
 
-                            const quarterCandlesInRange = getCandlesInRange(quarterCandles, fromTime, toTime);
+                            const result = await qChocksModel
+                                .findOne({
+                                    time: {
+                                        $gte: fromTime,
+                                        $lte: toTime,
+                                    },
+                                })
+                                .sort({time: -1})
+                                .select({_id: 0, type: 1})
+                                .lean();
 
-                            results[results.length - 1].fvgs = await detectFVG('bearish', quarterCandlesInRange);
+                            if (result.type === 'bullish') {
 
-                            // if (results[results.length - 1].fvgs.length > 0) {
-                            //     break;
-                            // }
+                                results[results.length - 1].isMatched = true;
+
+                            } else {
+                                const quarterCandlesInRange = getCandlesInRange(quarterCandles, fromTime, toTime);
+
+                                results[results.length - 1].fvgs = await detectFVG('bearish', quarterCandlesInRange);
+
+                                // if (results[results.length - 1].fvgs.length > 0) {
+                                //     break;
+                                // }
+                            }
+
                         }
 
                     }
@@ -292,14 +329,15 @@ export async function detectBosController(req, res, next) {
                                     percents50,
                                     standard,
                                     return: bosReturn,
+                                    isMatched,
                                     fvgs,
                                 } = bearishBOS;
-                                results.push(makeBOSStructure(type, open, update, close, min, max, percents50, standard, bosReturn, fvgs));
+                                results.push(makeBOSStructure(type, open, update, close, min, max, percents50, standard, bosReturn, isMatched, fvgs));
 
                                 bullishBOS.open = bearishBOS.max;
 
                                 resetBOS(bearishBOS, 'bearish');
-                                if(bullishBOS.update){
+                                if (bullishBOS.update) {
                                     bullishBOS.update = null;
                                 }
 
@@ -348,14 +386,15 @@ export async function detectBosController(req, res, next) {
                                     percents50,
                                     standard,
                                     return: bosReturn,
+                                    isMatched,
                                     fvgs,
                                 } = bearishBOS;
-                                results.push(makeBOSStructure(type, open, update, close, min, max, percents50, standard, bosReturn, fvgs));
+                                results.push(makeBOSStructure(type, open, update, close, min, max, percents50, standard, bosReturn, isMatched, fvgs));
 
                                 bullishBOS.open = bearishBOS.max;
 
                                 resetBOS(bearishBOS, 'bearish');
-                                if(bullishBOS.update){
+                                if (bullishBOS.update) {
                                     bullishBOS.update = null;
                                 }
 
@@ -409,14 +448,15 @@ export async function detectBosController(req, res, next) {
                                     percents50,
                                     standard,
                                     return: returnBOS,
+                                    isMatched,
                                     fvgs
                                 } = bullishBOS;
-                                results.push(makeBOSStructure(type, open, update, close, min, max, percents50, standard, returnBOS, fvgs));
+                                results.push(makeBOSStructure(type, open, update, close, min, max, percents50, standard, returnBOS, isMatched, fvgs));
 
                                 bearishBOS.open = bullishBOS.min;
 
                                 resetBOS(bullishBOS, 'bullish');
-                                if(bearishBOS.update){
+                                if (bearishBOS.update) {
                                     bearishBOS.update = null;
                                 }
                             } else {
@@ -464,13 +504,14 @@ export async function detectBosController(req, res, next) {
                                     percents50,
                                     standard,
                                     return: returnBOS,
+                                    isMatched,
                                     fvgs,
                                 } = bullishBOS;
-                                results.push(makeBOSStructure(type, open, update, close, min, max, percents50, standard, returnBOS, fvgs));
+                                results.push(makeBOSStructure(type, open, update, close, min, max, percents50, standard, returnBOS, isMAtched, fvgs));
                                 bearishBOS.open = bullishBOS.min;
 
                                 resetBOS(bullishBOS, 'bullish');
-                                if(bearishBOS.update){
+                                if (bearishBOS.update) {
                                     bearishBOS.update = null;
                                 }
 

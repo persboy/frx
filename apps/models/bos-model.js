@@ -32,6 +32,7 @@ const bosDatabaseSchema = new Schema(
         percents50: { type: Number, default: 0 },
         standard: { type: Boolean, default: true },
         return: { type: Boolean, default: false },
+        isMatched: { type: Boolean, default: false },
         fvgs: { type: [fvgSchema], default: [] }
     },
     {

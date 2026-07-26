@@ -29,7 +29,7 @@ const chockModelSchema = new Schema({
 
 chockModelSchema.plugin(mongoosePaginate);
 
-const chockModel = model('qChockModels', chockModelSchema);
+const qChockModels = model('qChockModels', chockModelSchema);
 
 export default qChockModels;
 

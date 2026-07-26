@@ -22,6 +22,7 @@ export async function tempBosMiddleware(req, res, next) {
                 percents50: 0,
                 standard: false,
                 return: false,
+                isMatched: false,
                 fvgs: []
             });
             console.log("🟩 Bearish BOS record created as it did not exist.");
@@ -42,6 +43,7 @@ export async function tempBosMiddleware(req, res, next) {
                 percents50: 0,
                 standard: false,
                 return: false,
+                isMatched: false,
                 fvgs: []
             });
             console.log("🟩 Bullish BOS record created as it did not exist.");
